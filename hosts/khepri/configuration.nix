@@ -17,6 +17,8 @@
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = "26.05";
 
+  hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
+
   services.displayManager.defaultSession = "none+i3";
   environment.systemPackages = with pkgs; [ dex xss-lock networkmanagerapplet ];
   services.pipewire.alsa.support32Bit = true;
