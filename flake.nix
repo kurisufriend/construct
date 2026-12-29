@@ -9,9 +9,6 @@
     let
       lib = nixpkgs.lib;
       hostsDir = ./hosts;
-      
-      hostDirs = lib.filterAttrs (name: type: type == "directory") (builtins.readDir hostsDir);
-      hostNames = builtins.attrNames hostDirs;
       inventory = import ./hosts.nix;
 
       mkConfig = name:
@@ -24,11 +21,10 @@
         in
         lib.nixosSystem {
           system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ entryPoint ] ++ lib.optional ((inventory.${name}.filesystem or "ext4") == "zfs")
-            (import ./roles/zfs-root.nix { inherit name; host = inventory.${name}; });
+          specialArgs = { inherit inputs; hostName = name; host = inventory.${name}; };
+          modules = [ entryPoint ];
         };
     in {
-      nixosConfigurations = lib.genAttrs hostNames mkConfig;
+      nixosConfigurations = lib.genAttrs (builtins.attrNames inventory) mkConfig;
     };
 }

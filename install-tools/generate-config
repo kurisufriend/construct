@@ -15,7 +15,44 @@ swap=$(jq -er '.swap' <<< "$host_config")
 [[ "$style" == uefi || "$style" == bios ]] || { echo "Unsupported boot style: $style" >&2; exit 1; }
 [[ "$swap" == none || "$swap" == hibernate ]] || { echo "Unsupported swap mode: $swap" >&2; exit 1; }
 if [[ $(jq -r .filesystem <<< "$host_config") == zfs ]]; then
-    echo "Install using nixos-install --flake /mnt/state/construct#$hostn"
+    [[ "$hostn" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*$ ]] || exit 1
+    target="$repo_dir/hosts/$hostn"
+    if [[ -e "$target" || -L "$target" ]]; then
+        printf 'Refusing to replace %s\n' "$target" >&2
+        exit 1
+    fi
+
+    version=$(nixos-version)
+    [[ "$version" =~ ^([0-9]{2}\.[0-9]{2}) ]] || exit 1
+    release=${BASH_REMATCH[1]}
+    tmp=$(mktemp -d "$repo_dir/hosts/.generate.XXXXXXXX")
+    trap 'rm -f -- "$tmp"/{hardware-configuration,override,configuration}.nix; rmdir -- "$tmp"' EXIT
+
+    nixos-generate-config --show-hardware-config --no-filesystems > "$tmp/hardware-configuration.nix"
+    cat > "$tmp/override.nix" <<'EOF'
+{ hostName, ... }:
+{
+  imports = [ ../../roles/zfs-root.nix ];
+  networking.hostName = hostName;
+}
+EOF
+    cat > "$tmp/configuration.nix" <<EOF
+{
+  imports = [
+    ./hardware-configuration.nix
+    ./override.nix
+    ../../roles/users.nix
+  ];
+
+  system.stateVersion = "$release";
+}
+EOF
+    for module in "$tmp"/*.nix; do
+        nix-instantiate --parse "$module" > /dev/null
+    done
+    chmod 755 "$tmp"
+    mv -T -- "$tmp" "$target"
+    trap - EXIT
     exit 0
 fi
 root_label=illegalporn

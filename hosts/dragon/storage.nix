@@ -1,19 +1,22 @@
 { lib, ... }:
 let
-  nfsDatasets = [ "share" "appdata" "media" "backup" "scratch" ];
+  pool = "birdcage";
+  secure = "${pool}/secure";
+  datasets = [ "host/nix" "nfs/share" "nfs/appdata" "nfs/media" "nfs/backup" "nfs/scratch" ];
+  mounts = lib.genAttrs (map (name: "/${name}") datasets) (mount: {
+    device = "${secure}${mount}";
+    fsType = "zfs";
+    neededForBoot = mount == "/host/nix";
+  });
 in {
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.devNodes = "/dev/disk/by-id";
   boot.zfs.forceImportRoot = false;
-  boot.zfs.requestEncryptionCredentials = [ "birdcage/secure" ];
+  boot.zfs.requestEncryptionCredentials = [ secure ];
   boot.zfs.passwordTimeout = 0;
+  services.zfs.autoScrub = { enable = true; pools = [ pool ]; };
 
-  fileSystems = {
-    "/host/nix" = {
-      device = "birdcage/secure/host/nix";
-      fsType = "zfs";
-      neededForBoot = true;
-    };
+  fileSystems = mounts // {
     "/nix" = {
       device = "/host/nix";
       fsType = "none";
@@ -21,8 +24,5 @@ in {
       depends = [ "/host/nix" ];
       neededForBoot = true;
     };
-  } // lib.genAttrs (map (name: "/nfs/${name}") nfsDatasets) (mount: {
-    device = "birdcage/secure/nfs/${builtins.baseNameOf mount}";
-    fsType = "zfs";
-  });
+  };
 }

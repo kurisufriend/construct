@@ -1,11 +1,9 @@
 { config, lib, ... }:
 {
   boot.initrd.systemd.enable = true;
-  boot.initrd.kernelModules = [ "tg3" ];
   boot.initrd.systemd.network = {
     enable = true;
     networks."10-uplink" = {
-      matchConfig.MACAddress = "c8:1f:66:ed:c2:29";
       networkConfig.DHCP = "ipv4";
     };
   };

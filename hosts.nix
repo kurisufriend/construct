@@ -11,7 +11,11 @@ let
   };
 in
   {
-    "dragon" = mkHost {filesystem = "ext4"; endpoint = "dragon"; install-to = "/dev/disk/by-id/ata-INTEL_SSDSC2BF180A4L_CVDA41250B2T1802GN"; fde = "pass";};
+    "dragon" = mkHost {
+      filesystem = "ext4";
+      endpoint = "dragon";
+      install-to = "/dev/disk/by-id/ata-INTEL_SSDSC2BF180A4L_CVDA41250B2T1802GN";
+    };
     "keeton" = mkHost {filesystem = "ext4"; endpoint = "keeton"; swap = "hibernate";};
     "armsmaster" = mkHost {filesystem = "ext4"; endpoint = "armsmaster";};
     "imp" = mkHost {filesystem = "ext4"; endpoint = "imp"; fde = "tpm";};

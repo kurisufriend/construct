@@ -2,6 +2,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./override.nix
     ../../roles/users.nix
     ../../roles/common.nix
     ../../roles/desktop.nix
@@ -12,8 +13,6 @@
     ../../roles/ygg-client.nix
   ];
 
-  networking.hostName = "khepri";
-  networking.hostId = "bb28e342";
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = "26.05";
 

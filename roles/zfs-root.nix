@@ -1,15 +1,14 @@
-{ name, host }:
-{ lib, ... }:
+{ lib, hostName, host, ... }:
 let
   hibernate = host.swap == "hibernate";
   uefi = host.style == "uefi";
-  partition = suffix: "/dev/disk/by-partlabel/${name}-${suffix}";
+  partition = suffix: "/dev/disk/by-partlabel/${hostName}-${suffix}";
   unlock = suffix: {
     device = partition suffix;
     crypttabExtraOpts = lib.optional (host.fde == "tpm") "tpm2-device=auto";
   };
 in {
-  networking.hostId = lib.mkDefault (builtins.substring 0 8 (builtins.hashString "sha256" name));
+  networking.hostId = lib.mkDefault (builtins.substring 0 8 (builtins.hashString "sha256" hostName));
   boot.supportedFilesystems = [ "zfs" ];
   boot.zfs.devNodes = "/dev/mapper";
   boot.zfs.forceImportRoot = false;
@@ -22,9 +21,9 @@ in {
   boot.loader.efi.canTouchEfiVariables = uefi;
   boot.loader.grub = lib.mkIf (!uefi) { enable = true; device = host.install-to; };
   fileSystems = {
-    "/" = { device = "${name}/root"; fsType = "zfs"; };
-    "/nix" = { device = "${name}/nix"; fsType = "zfs"; neededForBoot = true; };
-    "/state" = { device = "${name}/state"; fsType = "zfs"; neededForBoot = true; };
+    "/" = { device = "${hostName}/root"; fsType = "zfs"; };
+    "/nix" = { device = "${hostName}/nix"; fsType = "zfs"; neededForBoot = true; };
+    "/state" = { device = "${hostName}/state"; fsType = "zfs"; neededForBoot = true; };
     "/boot" = {
       device = partition "boot";
       fsType = if uefi then "vfat" else "ext4";
