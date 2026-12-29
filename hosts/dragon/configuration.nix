@@ -4,7 +4,7 @@
     ./hardware-configuration.nix
     ./override.nix
     ./storage.nix
-    ./unlock.nix
+    ../../roles/initrd-ssh.nix
     ../../roles/users.nix
     ../../roles/common.nix
     ../../roles/sshd.nix
