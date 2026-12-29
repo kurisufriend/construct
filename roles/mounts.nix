@@ -14,6 +14,7 @@
     user = rishik
     key_file = /state/home/rsk/.ssh/id_ed25519
 '';
+  /*
   fileSystems."/mnt/cistern" = {
     device = "luug-cistern:/nfs/cistern";
     fsType = "rclone";
@@ -36,4 +37,5 @@
       "config=/etc/rclone-mnt.conf"
     ];
   };
+  */
 }
