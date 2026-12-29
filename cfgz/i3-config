@@ -176,6 +176,9 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
+set_from_resource $barfont i3.barfont 8
+
 bar {
+        font pango:monospace $barfont
         status_command i3blocks
 }

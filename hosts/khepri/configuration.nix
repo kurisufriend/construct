@@ -20,6 +20,9 @@
   hardware.graphics.extraPackages = [ pkgs.intel-media-driver ];
 
   services.displayManager.defaultSession = "none+i3";
+  services.xserver.displayManager.sessionCommands = ''
+    echo "i3.barfont: 14" | ${pkgs.xrdb}/bin/xrdb -merge
+  '';
   environment.systemPackages = with pkgs; [ dex xss-lock networkmanagerapplet ];
   services.pipewire.alsa.support32Bit = true;
   security.rtkit.enable = true;
