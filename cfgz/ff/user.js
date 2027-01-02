@@ -1245,5 +1245,7 @@ user_pref("_user.js.parrot", "9999 syntax error: the parrot's shuffled off 'is m
    // user_pref("webchannel.allowObject.urlWhitelist", "");
 // ***/
 
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+
 /* END: internal custom pref to test for syntax errors ***/
 user_pref("_user.js.parrot", "SUCCESS: No no he's not dead, he's, he's restin'!");

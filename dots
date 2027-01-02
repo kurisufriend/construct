@@ -12,6 +12,7 @@ dots = {
     ".config/i3blocks/iface": "i3blocks/iface",
     ".mozilla/firefox/profiles.ini": "ff/profiles.ini",
     ".mozilla/firefox/vaex616s.default/user.js": "ff/user.js",
+    ".mozilla/firefox/vaex616s.default/chrome/userChrome.css": "ff/userChrome.css",
 
     "data": "/mnt/cistern/home/rsk/data"
 }
